@@ -83,11 +83,11 @@ class ContextManager: ObservableObject {
         }
     }
 
-    /// Returns a rich, structured context string for the AI model by combining the current page data
-    /// with optional browsing-history context. The page section includes title, URL, word count,
-    /// a list of headings & prominent links, and finally the raw (truncated) body text.
-    func getFormattedContext(from context: WebpageContext?, includeHistory: Bool = true) -> String?
-    {
+    /// External consent covers the bounded page text alone. Keep the document URL
+    /// (including any query and fragment), title and browsing history on device.
+    func getFormattedContext(from context: WebpageContext?, for providerType: AIProviderType,
+                             includeHistory: Bool) -> String? {
+        guard providerType == .local else { return context?.text }
         var sections: [String] = []
 
         // 1. Current page

@@ -32,7 +32,7 @@ Opening the assistant loads the selected model. Local download progress comes fr
 
 ## Page privacy
 
-Page sharing starts off for every cloud provider, including existing installations. Enabling **Share page** authorizes sending page text with questions and summaries to that provider. Private tabs are excluded. Disabling sharing clears the conversation because earlier replies may quote page text. Changing providers also clears the conversation. Requests capture their provider before page extraction and are invalidated if provider selection or page consent changes while extraction is in flight.
+Page sharing starts off for every cloud provider, including existing installations. Enabling **Share page** authorizes sending page text with questions and summaries to that provider. Private tabs are excluded. For cloud chat, Web omits the separate page title, URL, headings and link list. The visible text itself can still include sensitive details or links. Disabling sharing clears the conversation because earlier replies may quote page text. Changing providers also clears the conversation. Requests capture their provider before page extraction and are invalidated if provider selection or page consent changes while extraction is in flight.
 
 Your typed question is sent to the selected cloud provider even when page sharing is off. Provider policies still apply. `store: false` is an API request setting, not a promise of zero provider retention.
 

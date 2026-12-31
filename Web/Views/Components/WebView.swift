@@ -1605,14 +1605,22 @@ struct WebView: NSViewRepresentable {
             }.resume()
         }
 
-        private func tryFaviconFallbacks(websiteHost: String) {
-            let fallbackURLs = [
-                "https://\(websiteHost)/apple-touch-icon.png",
-                "https://\(websiteHost)/favicon.png",
-                "https://\(websiteHost)/favicon.gif",
-                "https://www.google.com/s2/favicons?domain=\(websiteHost)&sz=32",  // Google favicon service as last resort
+        static func fallbackIconURLs(websiteHost: String) -> [String] {
+            // Keep the initial fallback requests on the visited host, including after Glance promotion.
+            // URL.host returns unbracketed IPv6 on macOS. URLComponents keeps the brackets.
+            let host = websiteHost.contains(":") && !websiteHost.hasPrefix("[") ? "[\(websiteHost)]" : websiteHost
+            guard !host.isEmpty, let origin = URLComponents(string: "https://\(host)"),
+                  origin.host == host, origin.url != nil else { return [] }
+            return [
+                "https://\(host)/apple-touch-icon.png",
+                "https://\(host)/favicon.png",
+                "https://\(host)/favicon.gif",
             ]
-            tryFaviconURL(from: fallbackURLs, index: 0, websiteHost: websiteHost)
+        }
+
+        private func tryFaviconFallbacks(websiteHost: String) {
+            let urls = Self.fallbackIconURLs(websiteHost: websiteHost)
+            tryFaviconURL(from: urls, index: 0, websiteHost: websiteHost)
         }
 
         private func tryFaviconURL(from urls: [String], index: Int, websiteHost: String) {

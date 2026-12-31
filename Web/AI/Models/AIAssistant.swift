@@ -1552,17 +1552,14 @@ class AIAssistant: ObservableObject {
                 AppLog.debug(
                     "AI Chat: Extracted context: \(webpageContext.text.count) chars, q=\(webpageContext.contentQuality)"
                 )
-                if includeContext && isContentTooGarbled(webpageContext.text) {
-                    AppLog.debug("AI Chat: Page content noisy; using title-only context")
-                }
             } else {
                 AppLog.debug("AI Chat: No webpage context extracted")
             }
 
             let context =
                 includeContext && webpageContext != nil
-                ? await contextManager.getFormattedContext(
-                    from: webpageContext, includeHistory: includeHistory) : nil
+                ? contextManager.getFormattedContext(
+                    from: webpageContext, for: provider.providerType, includeHistory: includeHistory) : nil
             if let context = context {
                 AppLog.debug("AI Chat: Using formatted context (\(context.count) chars)")
             } else {
@@ -1637,7 +1634,8 @@ class AIAssistant: ObservableObject {
                     }
 
                     let context = includeContext && webpageContext != nil
-                        ? await self.contextManager.getFormattedContext(from: webpageContext, includeHistory: includeHistory)
+                        ? self.contextManager.getFormattedContext(
+                            from: webpageContext, for: provider.providerType, includeHistory: includeHistory)
                         : nil
                     if let context = context {
                         AppLog.debug("Streaming: formatted context=\(context.count)")
