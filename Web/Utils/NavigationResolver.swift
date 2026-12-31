@@ -46,6 +46,10 @@ enum NavigationResolver {
             return query.isEmpty ? nil : scopedEngine.searchURL(for: query)
         }
         let lower = text.lowercased()
+        // A pasted URI can contain spaces (e.g. a file name or mail subject).
+        // Reject these before the whitespace path treats them as search terms.
+        let sensitiveSchemes = ["file:", "data:", "javascript:", "blob:", "mailto:", "tel:"]
+        guard !sensitiveSchemes.contains(where: { lower.hasPrefix($0) }) else { return nil }
         if lower.hasPrefix("https://") || lower.hasPrefix("http://") {
             return validatedWebURL(text)
         }

@@ -23,4 +23,21 @@ struct NavigationResolverTests {
             #expect(NavigationResolver.resolve(input) == nil, "Rejected input: \(input)")
         }
     }
+
+    @Test func spacedSensitiveURIsNeverFallBackToSearch() {
+        let inputs = [
+            " file:///sample/Project Notes.txt ", "MAILTO:test@example.invalid?subject=Private Memo",
+            "JavaScript:doSomething(1, 2)", "data:text/plain,Sample Text",
+            "tel:1 234", "blob:example spaced"
+        ]
+        for engine in BrowserSearchEngine.allCases {
+            for input in inputs {
+                #expect(NavigationResolver.resolve(input, engine: engine) == nil)
+            }
+            #expect(NavigationResolver.resolve("ordinary search", engine: engine) == engine.searchURL(for: "ordinary search"))
+        }
+        #expect(NavigationResolver.resolve("!ddg file: example") == BrowserSearchEngine.duckDuckGo.searchURL(for: "file: example"))
+        #expect(NavigationResolver.resolve("file formats", engine: .google) == BrowserSearchEngine.google.searchURL(for: "file formats"))
+        #expect(NavigationResolver.resolve("https://example.com/a b")?.host == "example.com")
+    }
 }
